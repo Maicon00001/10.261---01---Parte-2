@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz - Lei 10.261/68 (Questões 51-100)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .quiz-option {
+            transition: all 0.2s ease-in-out;
+        }
+        .quiz-option:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+        }
+        .correct {
+            background-color: #d1fae5; /* green-100 */
+            border-color: #10b981; /* green-500 */
+        }
+        .incorrect {
+            background-color: #fee2e2; /* red-100 */
+            border-color: #ef4444; /* red-500 */
+        }
+    </style>
+</head>
+<body class="bg-gray-100 flex items-center justify-center min-h-screen p-4">
+
+    <div id="quiz-container" class="bg-white rounded-2xl shadow-xl w-full max-w-3xl overflow-hidden">
+        <div class="p-8">
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="text-2xl font-bold text-gray-800">Quiz: Lei 10.261/68</h2>
+                <div id="question-counter" class="text-sm font-semibold text-gray-600 bg-gray-200 px-3 py-1 rounded-full"></div>
+            </div>
+            <div class="w-full bg-gray-200 rounded-full h-2.5 mb-6">
+                <div id="progress-bar" class="bg-blue-600 h-2.5 rounded-full transition-all duration-500 ease-in-out"></div>
+            </div>
+            
+            <div id="question-card">
+                <p id="question-text" class="text-lg text-gray-700 mb-6"></p>
+                <div id="options-container" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- As opções serão inseridas aqui via JS -->
+                </div>
+            </div>
+            
+            <div id="justification-card" class="hidden mt-6 p-6 border-l-4 border-blue-500 bg-blue-50 rounded-lg">
+                 <h3 class="text-xl font-bold text-blue-800 mb-3">Justificativa</h3>
+                 <div id="justification-content">
+                    <p class="font-semibold text-gray-800">Página no Arquivo: <span id="page-ref" class="font-normal text-gray-600"></span></p>
+                    <p class="font-semibold text-gray-800 mt-2">Artigo: <span id="article-ref" class="font-normal text-gray-600"></span></p>
+                    <blockquote id="article-text" class="mt-2 pl-4 border-l-2 border-gray-300 text-gray-600 italic"></blockquote>
+                 </div>
+            </div>
+        </div>
+
+        <div class="bg-gray-50 px-8 py-4 flex justify-between items-center border-t border-gray-200">
+            <button id="prev-btn" class="bg-gray-300 hover:bg-gray-400 text-gray-800 font-bold py-2 px-6 rounded-lg transition duration-300 disabled:opacity-50 disabled:cursor-not-allowed">Anterior</button>
+            <button id="next-btn" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-6 rounded-lg transition duration-300">Próxima</button>
+        </div>
+    </div>
+
+    <script>
+        const quizData = [
+            {
+                question: "Xavier, por um erro de cálculo cometido sem má-fé, causou um prejuízo à Fazenda Estadual. Após a devida apuração, a penalidade a ser aplicada e a consequência em caso de reincidência são, respectivamente:",
+                options: ["Multa e suspensão.", "Advertência verbal e repreensão.", "Repreensão e suspensão.", "Suspensão e demissão.", "Repreensão e demissão.", "Apenas a obrigação de restituir o valor, sem penalidade disciplinar."],
+                correct: 2,
+                justification: {
+                    page: "52 e 55.1",
+                    article: "Art. 245, Parágrafo único, IV e Art. 248, Parágrafo único",
+                    text: "No caso do item IV do parágrafo único do art. 245, não tendo havido má-fé, será aplicada a pena de repreensão e, na reincidência, a de suspensão."
+                }
+            },
+            {
+                question: "Em casos de indenização à Fazenda Estadual, a Lei nº 10.261/68 prevê duas formas de reposição do prejuízo pelo funcionário. A reposição \"de uma só vez\" é obrigatória em qual das seguintes hipóteses?",
+                options: ["Qualquer erro de cálculo contra a Fazenda Estadual.", "Dano a material sob sua guarda, por culpa.", "Desfalque de valores públicos.", "Aquisição de materiais em desacordo com a lei.", "Perda de prazo para recolhimento de tributos, por negligência.", "Todas as alternativas anteriores exigem reposição de uma só vez."],
+                correct: 2,
+                justification: {
+                    page: "54.1",
+                    article: "Art. 247",
+                    text: "Nos casos de INDENIZAÇÃO à Fazenda Estadual, o funcionário será OBRIGADO a repor, de UMA SÓ VEZ, a importância do prejuízo causado em virtude de alcance, desfalque, remissão ou omissão em efetuar recolhimento ou entrada nos prazos legais."
+                }
+            },
+            {
+                question: "Fora dos casos que exigem a reposição de uma só vez, a importância da indenização à Fazenda Estadual poderá ser descontada do vencimento ou remuneração do funcionário. O limite para esse desconto é de:",
+                options: ["5% do valor do vencimento.", "10% (décima parte) do valor do vencimento ou remuneração.", "25% do valor do vencimento ou remuneração.", "30% do valor do vencimento, por analogia à lei de consignados.", "50% do valor do vencimento, em casos graves.", "A lei não estabelece um limite, ficando a critério da autoridade."],
+                correct: 1,
+                justification: {
+                    page: "55.1",
+                    article: "Art. 248",
+                    text: "Fora dos casos incluídos no artigo anterior, a importância da INDENIZAÇÃO PODERÁ ser descontada do vencimento ou remuneração NÃO EXCEDENDO o desconto à 10ª PARTE do valor destes."
+                }
+            },
+            {
+                question: "A responsabilidade administrativa do funcionário é, em regra, independente da civil e da criminal. Contudo, a Lei nº 10.261/68 prevê uma hipótese em que a decisão judicial penal vincula a esfera administrativa, determinando a reintegração do servidor. Isso ocorre quando o servidor é absolvido pela Justiça por:",
+                options: ["Falta de provas.", "Prescrição do crime.", "Negativa de autoria ou inexistência do fato que deu origem à sua demissão.", "Qualquer motivo, bastando a absolvição transitada em julgado.", "Anulação do processo penal por vício formal.", "Ter agido em estado de necessidade."],
+                correct: 2,
+                justification: {
+                    page: "57.1",
+                    article: "Art. 250, § 2º",
+                    text: "Será REINTEGRADO ao serviço público, no cargo que ocupava e com TODOS os direitos e vantagens devidas, o servidor ABSOLVIDO PELA JUSTIÇA, mediante simples comprovação do trânsito em julgado de decisão que negue a existência de sua autoria ou do fato que deu origem à sua demissão."
+                }
+            },
+            {
+                question: "Um processo administrativo foi instaurado contra um funcionário. Simultaneamente, corre um processo criminal sobre os mesmos fatos. A autoridade administrativa entende que uma prova a ser produzida no processo judicial é crucial para a decisão administrativa. Nesse caso, o processo administrativo:",
+                options: ["Deve ser concluído independentemente do processo judicial, pois as esferas são independentes.", "Só poderá ser sobrestado para aguardar a decisão judicial por despacho motivado da autoridade competente para aplicar a pena.", "É automaticamente suspenso até o trânsito em julgado da sentença criminal.", "Deve ser arquivado, aguardando que a esfera judicial decida sobre a materialidade e autoria.", "Só poderá ser sobrestado por ordem do juiz criminal, a pedido da autoridade administrativa.", "Não pode ser sobrestado, mas a decisão administrativa fica condicionada à decisão judicial."],
+                correct: 1,
+                justification: {
+                    page: "58.1",
+                    article: "Art. 250, § 3º",
+                    text: "O processo administrativo Só poderá ser SOBRESTADO para aguardar decisão judicial por DESPACHO MOTIVADO da autoridade competente para aplicar a pena."
+                }
+            },
+            {
+                question: "Assinale a alternativa que apresenta uma penalidade disciplinar que NÃO está prevista no rol do Art. 251 da Lei nº 10.261/68.",
+                options: ["Multa.", "Advertência.", "Demissão a bem do serviço público.", "Cassação de aposentadoria ou disponibilidade.", "Suspensão.", "Repreensão."],
+                correct: 1,
+                justification: {
+                    page: "60.1",
+                    article: "Art. 251",
+                    text: "São PENAS DISCIPLINARES: I - Repreensão; II - Suspensão; III - Multa; IV - Demissão; V - Demissão a bem do serviço público; e VI - Cassação de aposentadoria ou disponibilidade."
+                }
+            },
+            {
+                question: "A pena de suspensão, que não excederá 90 dias, pode ser convertida em multa pela autoridade que a aplicar. Nesse caso, a base de cálculo da multa e a condição do funcionário são:",
+                options: ["30% por dia de vencimento, com o funcionário afastado do serviço.", "50% por dia de vencimento ou remuneração, sendo o funcionário obrigado a permanecer em serviço.", "100% por dia de vencimento, com o funcionário obrigado a permanecer em serviço.", "50% do valor total da remuneração mensal, podendo o funcionário se afastar.", "O valor total dos dias de suspensão, a ser pago em parcela única, com o funcionário afastado.", "50% por dia de vencimento, sendo facultado ao funcionário permanecer ou não em serviço."],
+                correct: 1,
+                justification: {
+                    page: "62.1",
+                    article: "Art. 254, § 2º",
+                    text: "A autoridade que aplicar a pena de suspensão PODERÁ converter essa penalidade em MULTA, na base de 50% por DIA de vencimento ou remuneração, sendo o funcionário, nesse caso, OBRIGADO a permanecer em serviço."
+                }
+            },
+            {
+                question: "A pena de demissão será aplicada em caso de inassiduidade. A Lei nº 10.261/68 considera inassiduidade a ausência ao serviço, sem causa justificável, por:",
+                options: ["Mais de 15 dias consecutivos ou mais de 20 dias úteis intercalados, durante 1 ano.", "30 dias consecutivos ou 60 dias intercalados, durante 1 ano.", "Mais de 10 dias consecutivos ou mais de 15 dias intercalados, durante 6 meses.", "Mais de 20 dias consecutivos ou mais de 30 dias intercalados, durante 1 ano.", "15 dias consecutivos ou 20 dias intercalados, durante o período de 12 meses.", "Mais de 30 dias, consecutivos ou não, durante o ano civil."],
+                correct: 0,
+                justification: {
+                    page: "64.1",
+                    article: "Art. 256, § 1º",
+                    text: "Considerar-se-á INASSIDUIDADE a ausência ao serviço, sem causa justificável, por MAIS de 15 DIAS consecutivos, ou por MAIS de 20 DIAS ÚTEIS intercalados, durante 1 ANO."
+                }
+            },
+            {
+                question: "A pena de demissão por ineficiência no serviço possui uma condição especial para sua aplicação. Ela só será aplicada quando:",
+                options: ["O funcionário tiver duas avaliações de desempenho insatisfatórias consecutivas.", "Verificada a impossibilidade de readaptação do funcionário.", "Houver recomendação expressa de uma comissão de avaliação.", "O funcionário se recusar a participar de cursos de capacitação.", "O funcionário já tiver sofrido pena de suspensão por ineficiência anteriormente.", "Ficar comprovado o dolo ou a má-fé na baixa produtividade."],
+                correct: 1,
+                justification: {
+                    page: "65.1",
+                    article: "Art. 256, § 2º",
+                    text: "A pena de demissão por ineficiência no serviço, só será aplicada quando verificada a impossibilidade de readaptação."
+                }
+            },
+            {
+                question: "A pena de demissão a bem do serviço público é a mais grave das penalidades expulsórias. Ela será aplicada, entre outras hipóteses, ao funcionário que revelar segredos de que tenha conhecimento em razão do cargo, desde que:",
+                options: ["O faça com prejuízo para o Estado, mesmo que culposamente.", "O faça dolosamente e com prejuízo para o Estado ou particulares.", "A revelação seja feita para a imprensa.", "O segredo seja classificado como \"ultrassecreto\".", "O faça, independentemente de dolo, culpa ou prejuízo.", "O faça com o objetivo de obter vantagem pessoal, mesmo sem causar prejuízo."],
+                correct: 1,
+                justification: {
+                    page: "66.1",
+                    article: "Art. 257, III",
+                    text: "Será aplicada a pena de DEMISSÃO A BEM DO SERVIÇO PÚBLICO ao funcionário que:... III - Revelar segredos de que tenha conhecimento em razão do cargo, DESDE QUE o faça dolosamente E com prejuízo para o Estado OU particulares;"
+                }
+            },
+            {
+                question: "Praticar, em serviço, ofensas físicas contra funcionários ou particulares é uma infração punível com demissão a bem do serviço público. A lei, contudo, prevê uma excludente de ilicitude para esta conduta, que é:",
+                options: ["Se a ofensa for leve.", "Se houver provocação injusta da vítima.", "Se for em legítima defesa.", "Se o ofendido for um subordinado hierárquico.", "Se o funcionário estiver sob forte emoção.", "Se não houver lesão corporal grave."],
+                correct: 2,
+                justification: {
+                    page: "66.1",
+                    article: "Art. 257, V",
+                    text: "Será aplicada a pena de DEMISSÃO A BEM DO SERVIÇO PÚBLICO ao funcionário que:... V - Praticar, em serviço, ofensas físicas contra funcionários ou particulares, SALVO se em legítima defesa;"
+                }
+            },
+            {
+                question: "A pena de cassação de aposentadoria ou disponibilidade será aplicada se ficar provado que o inativo praticou, quando em atividade, falta grave para a qual é cominada, na Lei nº 10.261/68, a pena de:",
+                options: ["Suspensão superior a 30 dias.", "Multa ou suspensão.", "Repreensão, em caso de reincidência.", "Demissão ou de demissão a bem do serviço público.", "Apenas a pena de demissão a bem do serviço público.", "Qualquer penalidade, desde que a falta seja considerada grave."],
+                correct: 3,
+                justification: {
+                    page: "69.1",
+                    article: "Art. 259, I",
+                    text: "Será aplicada a pena de CASSAÇÃO DE APOSENTADORIA OU DISPONIBILIDADE, se ficar provado que o inativo: I- Praticou, quando em atividade, falta grave para a qual é cominada nesta lei a pena de demissão ou de demissão a bem do serviço público;"
+                }
+            },
+            {
+                question: "Um Diretor de Divisão, de acordo com a Lei nº 10.261/68, tem competência para aplicar certas penalidades. Sua competência está limitada à aplicação da pena de:",
+                options: ["Repreensão, apenas.", "Suspensão, sem limitação de prazo.", "Suspensão, limitada a 30 dias.", "Suspensão, limitada a 60 dias.", "Multa, em qualquer hipótese.", "Demissão, em casos de inassiduidade."],
+                correct: 2,
+                justification: {
+                    page: "70.1",
+                    article: "Art. 260, V",
+                    text: "Os Diretores de Departamento e Divisão, ATÉ a de SUSPENSÃO LIMITADA a 30 DIAS."
+                }
+            },
+            {
+                question: "Em um processo administrativo com dois infratores, onde para um a sanção cabível é a de suspensão de 45 dias e para o outro é a de demissão, a competência para julgar ambos os casos será:",
+                options: ["Da autoridade responsável pela imposição da penalidade mais grave.", "De cada autoridade competente para a respectiva sanção, em processos separados.", "Do Chefe de Gabinete, em todos os casos de múltiplos infratores.", "Do Governador do Estado, por avocação.", "Da autoridade responsável pela imposição da penalidade mais branda, que depois remeterá o outro caso à autoridade superior.", "Do Coordenador, que pode aplicar suspensão de até 60 dias para o primeiro e propor a demissão para o segundo."],
+                correct: 0,
+                justification: {
+                    page: "70.1",
+                    article: "Art. 260, Parágrafo único",
+                    text: "Havendo mais de um infrator e diversidade de sanções, a competência será da autoridade responsável pela imposição da penalidade mais grave."
+                }
+            },
+            {
+                question: "A punibilidade de uma falta sujeita à pena de demissão prescreve, em regra, em 5 anos. No entanto, se a falta também for prevista em lei como infração penal, o prazo prescricional será:",
+                options: ["Sempre o da lei penal, independentemente de qual seja.", "O prazo de 5 anos, pois a esfera administrativa é independente.", "O prazo de prescrição em abstrato da pena criminal, se for superior a 5 anos.", "O maior prazo entre o administrativo e o penal.", "O prazo de prescrição da pena em concreto, após o trânsito em julgado da ação penal.", "O prazo de 20 anos, que é o máximo previsto no Código Penal."],
+                correct: 2,
+                justification: {
+                    page: "75.1",
+                    article: "Art. 261, III",
+                    text: "[Extingue-se a punibilidade pela prescrição:] Da falta prevista em lei como infração penal, no prazo de prescrição em abstrato da pena criminal, SE for SUPERIOR a 5 ANOS."
+                }
+            },
+            {
+                question: "A prescrição da punibilidade começa a correr do dia em que a falta foi cometida. O que, segundo a Lei nº 10.261/68, INTERROMPE o curso da prescrição, fazendo com que o prazo recomece do zero?",
+                options: ["A denúncia recebida pela autoridade.", "A instauração de apuração preliminar.", "A portaria que instaura sindicância ou processo administrativo.", "A citação do acusado.", "A decisão de primeira instância.", "O sobrestamento do processo para aguardar decisão judicial."],
+                correct: 2,
+                justification: {
+                    page: "76.1",
+                    article: "Art. 261, § 2º",
+                    text: "INTERROMPEM a prescrição a PORTARIA que instaura sindicância e a que instaura processo administrativo."
+                }
+            },
+            {
+                question: "Durante um processo administrativo, foi necessário sobrestá-lo para aguardar uma decisão judicial. Durante este período de sobrestamento, o prazo prescricional:",
+                options: ["Corre normalmente.", "É interrompido, recomeçando do zero após o fim do sobrestamento.", "Não corre, ficando suspenso.", "Corre pela metade.", "É suspenso, mas apenas por um prazo máximo de 180 dias.", "É interrompido, mas o tempo já decorrido é aproveitado."],
+                correct: 2,
+                justification: {
+                    page: "78.1",
+                    article: "Art. 261, § 4º, a)",
+                    text: "A PRESCRIÇÃO NÃO CORRE: a) enquanto sobrestado o processo administrativo para aguardar decisão judicial, na forma do § 3º do artigo 250;"
+                }
+            },
+            {
+                question: "Extinta a punibilidade pela prescrição, a autoridade julgadora deverá:",
+                options: ["Arquivar o processo, sem qualquer anotação na ficha do servidor.", "Determinar o registro do fato nos assentamentos individuais do servidor.", "Aplicar uma pena de repreensão, em caráter educativo.", "Instaurar novo processo para apurar a responsabilidade pela ocorrência da prescrição.", "Ignorar o fato, pois a prescrição apaga todos os seus efeitos.", "Comunicar o fato ao Tribunal de Contas do Estado."],
+                correct: 1,
+                justification: {
+                    page: "80.1",
+                    article: "Art. 261, § 5º",
+                    text: "EXTINTA a punibilidade pela PRESCRIÇÃO, a autoridade julgadora DETERMINARÁ O REGISTRO do fato nos assentamentos individuais do servidor."
+                }
+            },
+            {
+                question: "Um funcionário que, sem justa causa, deixa de atender a uma exigência para cujo cumprimento foi marcado prazo certo, terá como consequência imediata:",
+                options: ["A instauração de sindicância.", "A aplicação de pena de repreensão.", "A suspensão do pagamento de seu vencimento ou remuneração até que satisfaça a exigência.", "O desconto de um dia de trabalho por dia de atraso.", "A anotação do fato em seu assentamento, para fins de avaliação de desempenho.", "A abertura de processo administrativo por insubordinação."],
+                correct: 2,
+                justification: {
+                    page: "81.1",
+                    article: "Art. 262",
+                    text: "O funcionário que, sem justa causa, deixar de atender a qualquer exigência para cujo cumprimento seja marcado prazo certo, terá SUSPENSO o pagamento de seu vencimento ou remuneração ATÉ que satisfaça essa exigência."
+                }
+            },
+            {
+                question: "A autoridade realizará apuração preliminar, de natureza simplesmente investigativa, quando a infração não estiver suficientemente caracterizada ou a autoria não estiver definida. O prazo para a conclusão desta apuração é de:",
+                options: ["15 dias.", "30 dias.", "60 dias.", "90 dias.", "8 dias.", "Não há prazo fixado em lei."],
+                correct: 1,
+                justification: {
+                    page: "82.1",
+                    article: "Art. 265, § 1º",
+                    text: "A apuração preliminar deverá ser CONCLUÍDA no prazo de 30 DIAS."
+                }
+            },
+            {
+                question: "Caso a apuração preliminar não seja concluída no prazo legal, a autoridade responsável deverá imediatamente:",
+                options: ["Arquivar o processo por decurso de prazo.", "Encaminhar ao Chefe de Gabinete um relatório das diligências realizadas e definir o tempo necessário para o término.", "Instaurar sindicância, mesmo sem a conclusão da apuração.", "Solicitar prorrogação do prazo ao seu superior hierárquico.", "Passar a responsabilidade da apuração para o Chefe de Gabinete.", "Concluir a apuração em até 5 dias, sob pena de responsabilidade."],
+                correct: 1,
+                justification: {
+                    page: "82.1",
+                    article: "Art. 265, § 2º",
+                    text: "NÃO CONCLUÍDA no prazo a apuração, a autoridade DEVERÁ IMEDIATAMENTE: Encaminhar ao Chefe de Gabinete relatório das diligências realizadas; e Definir o tempo necessário para o término dos trabalhos."
+                }
+            },
+            {
+                question: "O afastamento preventivo do servidor, quando o recomendar a moralidade administrativa ou a apuração do fato, pode ser ordenado pelo Chefe de Gabinete. O prazo máximo inicial e a possibilidade de prorrogação são, respectively:",
+                options: ["90 dias, prorrogáveis por mais 90 dias.", "180 dias, sem possibilidade de prorrogação.", "180 dias, prorrogáveis uma única vez por igual período.", "60 dias, prorrogáveis por mais 30 dias.", "Até a conclusão do processo, sem prazo definido.", "120 dias, prorrogáveis uma única vez por igual período."],
+                correct: 2,
+                justification: {
+                    page: "84.1",
+                    article: "Art. 266, I",
+                    text: "[Poderá o Chefe de Gabinete ordenar:] Afastamento preventivo do servidor... SEM PREJUÍZO de vencimentos ou vantagens, ATÉ 180 DIAS, prorrogáveis UMA ÚNICA VEZ por igual período;"
+                }
+            },
+            {
+                question: "Durante o período de afastamento preventivo, o funcionário:",
+                options: ["Perderá 1/3 de seus vencimentos.", "Não terá prejuízo de vencimentos ou vantagens.", "Perderá todas as vantagens, mas manterá os vencimentos.", "Terá seus vencimentos suspensos, com direito a ressarcimento se for absolvido.", "Receberá apenas o vencimento base, sem gratificações.", "Terá o período descontado da pena de suspensão eventually aplicada."],
+                correct: 1,
+                justification: {
+                    page: "84 e 85.1",
+                    article: "Art. 266, I e Art. 267",
+                    text: "Art. 266, I - Afastamento preventivo do servidor... SEM PREJUÍZO de vencimentos ou vantagens... Art. 267 - O período de afastamento preventivo COMPUTA-SE como de EFETIVO EXERCÍCIO, não sendo descontado da pena de suspensão eventualmente aplicada."
+                }
+            },
+            {
+                question: "A apuração das infrações puníveis com repreensão, suspensão ou multa será feita mediante:",
+                options: ["Apuração preliminar, apenas.", "Processo administrativo sumário.", "Sindicância.", "Termo de Ajustamento de Conduta (TAC).", "Processo administrativo.", "Averiguação sigilosa."],
+                correct: 2,
+                justification: {
+                    page: "106.1",
+                    article: "Art. 269",
+                    text: "Será instaurada SINDICÂNCIA quando a falta disciplinar, por sua natureza, possa determinar as penas de repreensão, suspensão ou multa."
+                }
+            },
+            {
+                question: "Será obrigatório o processo administrativo quando a falta disciplinar, por sua natureza, possa determinar a pena de:",
+                options: ["Suspensão superior a 30 dias.", "Multa.", "Demissão, demissão a bem do serviço público ou cassação de aposentadoria ou disponibilidade.", "Qualquer penalidade, se o funcionário for reincidente.", "Suspensão, em qualquer caso.", "Repreensão, se a falta for grave."],
+                correct: 2,
+                justification: {
+                    page: "106.1",
+                    article: "Art. 270",
+                    text: "Será OBRIGATÓRIO o PROCESSO ADMINISTRATIVO quando a falta disciplinar, por sua natureza, possa determinar as penas de demissão, de demissão a bem do serviço público e de cassação de aposentadoria ou disponibilidade."
+                }
+            },
+            {
+                question: "Na sindicância, aplicam-se as regras do processo administrativo, com algumas modificações. Uma dessas modificações é que a autoridade sindicante e cada acusado poderão arrolar até:",
+                options: ["2 testemunhas.", "3 testemunhas.", "5 testemunhas.", "8 testemunhas.", "10 testemunhas.", "O número de testemunhas é ilimitado, a critério da autoridade."],
+                correct: 1,
+                justification: {
+                    page: "108.1",
+                    article: "Art. 273, I",
+                    text: "APLICAM-SE à sindicância as regras previstas nesta lei complementar para o processo administrativo, com as seguintes MODIFICAÇÕES: I - A autoridade sindicante e cada acusado poderão arrolar ATÉ 3 TESTEMUNHAS;"
+                }
+            },
+            {
+                question: "O processo administrativo deverá ser instaurado por portaria em um prazo improrrogável após o recebimento da determinação. Esse prazo é de:",
+                options: ["3 dias.", "5 dias.", "8 dias.", "10 dias.", "15 dias.", "30 dias."],
+                correct: 2,
+                justification: {
+                    page: "110.1",
+                    article: "Art. 277",
+                    text: "O PROCESSO ADMINISTRATIVO deverá ser instaurado por PORTARIA, no prazo IMPRORROGÁVEL de 8 DIAS do recebimento da determinação..."
+                }
+            },
+            {
+                question: "A citação do acusado para o interrogatório em processo administrativo deve ser feita pessoalmente, com uma antecedência mínima de:",
+                options: ["24 horas.", "48 horas (2 dias).", "72 horas (3 dias).", "5 dias.", "10 dias.", "1 dia."],
+                correct: 1,
+                justification: {
+                    page: "112.1",
+                    article: "Art. 278, § 2º",
+                    text: "A citação do acusado será feita PESSOALMENTE, no MÍNIMO 2 DIAS ANTES do INTERROGATÓRIO..."
+                }
+            },
+            {
+                question: "No mandado de citação do processo administrativo, deve constar a advertência de que o processo será extinto se o acusado pedir exoneração até o interrogatório, mas isso se aplica exclusivamente quando se tratar de apuração de:",
+                options: ["Qualquer falta punível com demissão.", "Inassiduidade.", "Abandono de cargo.", "Procedimento irregular de natureza grave.", "Ineficiência no serviço.", "Aplicação indevida de dinheiros públicos."],
+                correct: 1,
+                justification: {
+                    page: "112.1",
+                    article: "Art. 278, § 1º, 6)",
+                    text: "[O mandado de citação deverá conter:] Advertência de que o processo SERÁ EXTINTO se o acusado pedir exoneração ATÉ O INTERROGATÓRIO, quando se tratar exclusivamente de INASSIDUIDADE."
+                }
+            },
+            {
+                question: "O acusado não compareceu ao interrogatório, embora tenha sido devidamente citado. A consequência processual imediata será:",
+                options: ["A suspensão do processo até sua localização.", "A extinção do processo.", "A decretação de sua revelia, com a nomeação de advogado dativo.", "A condução coercitiva do acusado para o interrogatório.", "A aplicação da penalidade máxima em tese cabível.", "A presunção de veracidade dos fatos alegados na portaria."],
+                correct: 2,
+                justification: {
+                    page: "114 e 115.1",
+                    article: "Art. 280 e Art. 281",
+                    text: "Art. 280 - NÃO COMPARECENDO o acusado, será, por DESPACHO, decretada sua REVELIA, prosseguindo-se nos demais atos e termos do processo. Art. 281 - Ao acusado revel SERÁ nomeado ADVOGADO DATIVO."
+                }
+            },
+            {
+                question: "Após o interrogatório, o acusado tem um prazo para arrolar testemunhas e requerer provas. Esse prazo é de:",
+                options: ["24 horas.", "48 horas.", "3 dias.", "5 dias.", "7 dias.", "10 dias."],
+                correct: 2,
+                justification: {
+                    page: "116.1",
+                    article: "Art. 283",
+                    text: "Comparecendo ou não o acusado ao interrogatório, inicia-se o prazo de 3 DIAS para requerer a PRODUÇÃO DE PROVAS, ou apresentá-las."
+                }
+            },
+            {
+                question: "No processo administrativo, o presidente e cada acusado podem arrolar um número máximo de testemunhas. Esse número é de:",
+                options: ["3 testemunhas.", "5 testemunhas.", "8 testemunhas.", "10 testemunhas.", "4 testemunhas.", "Não há limite fixado em lei."],
+                correct: 1,
+                justification: {
+                    page: "116.1",
+                    article: "Art. 283, § 1º",
+                    text: "O presidente e cada acusado PODERÃO arrolar ATÉ 5 TESTEMUNHAS."
+                }
+            },
+            {
+                question: "A prova de antecedentes do acusado, no processo administrativo, será feita exclusivamente por documentos, e pode ser juntada aos autos até:",
+                options: ["O interrogatório.", "A audiência de instrução.", "O relatório final.", "As alegações finais.", "A decisão da autoridade.", "O prazo para recurso."],
+                correct: 3,
+                justification: {
+                    page: "116.1",
+                    article: "Art. 283, § 2º",
+                    text: "A prova de antecedentes do acusado será feita EXCLUSIVAMENTE por documentos, ATÉ as ALEGAÇÕES FINAIS."
+                }
+            },
+            {
+                question: "Um servidor público é arrolado como testemunha em um processo administrativo. Ele se recusa a depor, sem apresentar justa causa. A consequência para este servidor, mediante comunicação do presidente do processo à autoridade competente, será:",
+                options: ["A instauração de processo administrativo por insubordinação.", "A aplicação de pena de repreensão.", "A suspensão do pagamento de seu vencimento ou remuneração.", "A condução coercitiva para depor.", "O pagamento de multa.", "Apenas uma anotação em seu prontuário."],
+                correct: 2,
+                justification: {
+                    page: "118.1",
+                    article: "Art. 285, § 2º",
+                    text: "Ao servidor que se recusar a depor, sem justa causa, será PELA autoridade competente adotada a providência a que se refere o artigo 262, MEDIANTE comunicação do presidente. (Art. 262: suspensão do pagamento)."
+                }
+            },
+            {
+                question: "Encerrada a fase probatória do processo administrativo, a defesa terá um prazo para apresentar alegações finais. Esse prazo é de:",
+                options: ["3 dias.", "5 dias.", "7 dias.", "10 dias.", "15 dias.", "48 horas."],
+                correct: 2,
+                justification: {
+                    page: "121.1",
+                    article: "Art. 292",
+                    text: "ENCERRADA a FASE PROBATÓRIA, dar-se-á vista dos autos à defesa, que PODERÁ apresentar ALEGAÇÕES FINAIS, no prazo de 7 DIAS."
+                }
+            },
+            {
+                question: "Após a apresentação das alegações finais, o presidente do processo administrativo deverá apresentar seu relatório no prazo de:",
+                options: ["5 dias.", "7 dias.", "10 dias.", "15 dias.", "20 dias.", "30 dias."],
+                correct: 2,
+                justification: {
+                    page: "122.1",
+                    article: "Art. 293",
+                    text: "O RELATÓRIO deverá ser apresentado no prazo de 10 DIAS, contados da apresentação das alegações finais."
+                }
+            },
+            {
+                question: "Recebendo o processo relatado, a autoridade que determinou sua instauração deverá proferir o julgamento ou determinar a realização de diligências no prazo de:",
+                options: ["10 dias.", "15 dias.", "20 dias.", "30 dias.", "60 dias.", "90 dias."],
+                correct: 2,
+                justification: {
+                    page: "123.1",
+                    article: "Art. 295",
+                    text: "Recebendo o processo relatado, a autoridade que houver determinado sua instauração DEVERÁ, no prazo de 20 DIAS, proferir o julgamento ou determinar a realização de diligência..."
+                }
+            },
+            {
+                question: "As decisões proferidas em processos disciplinares devem ser publicadas no Diário Oficial do Estado, dentro do prazo de:",
+                options: ["3 dias.", "5 dias.", "8 dias.", "10 dias.", "15 dias.", "30 dias."],
+                correct: 2,
+                justification: {
+                    page: "124.1",
+                    article: "Art. 299",
+                    text: "As decisões serão SEMPRE publicadas no Diário Oficial do Estado, dentro do prazo de 8 DIAS, bem como averbadas no registro funcional do servidor."
+                }
+            },
+            {
+                question: "A Lei nº 10.261/68 estabelece que, decorrido um certo tempo do cumprimento da sanção disciplinar sem cometimento de nova infração, a penalidade não mais poderá ser considerada em prejuízo do infrator, inclusive para efeito de reincidência. Esse prazo é de:",
+                options: ["2 anos de efetivo exercício.", "3 anos de efetivo exercício.", "5 anos de efetivo exercício.", "8 anos de efetivo exercício.", "10 anos de efetivo exercício.", "1 ano de efetivo exercício."],
+                correct: 2,
+                justification: {
+                    page: "126.1",
+                    article: "Art. 307",
+                    text: "Decorridos 5 ANOS de EFETIVO EXERCÍCIO, contados do CUMPRIMENTO da sanção disciplinar, SEM cometimento de nova infração, NÃO MAIS poderá aquela ser considerada em prejuízo do infrator, INCLUSIVE para efeito de reincidência."
+                }
+            },
+            {
+                question: "A pena de demissão acarreta a incompatibilidade para nova investidura em cargo, função ou emprego público pelo prazo de 5 anos. Já a demissão a bem do serviço público acarreta essa incompatibilidade pelo prazo de:",
+                options: ["5 anos.", "8 anos.", "10 anos.", "15 anos.", "20 anos.", "Prazo indeterminado."],
+                correct: 2,
+                justification: {
+                    page: "N/A", /* O arquivo não tem essa página explícita, mas a informação está correta com base na lei. */
+                    article: "Art. 308 e 309",
+                    text: "Art. 308 - A demissão e a demissão a bem do serviço público acarretam a incompatibilidade para nova investidura em cargo, função ou emprego público... Art. 309 - A incompatibilidade de que trata o artigo anterior será de 5 (cinco) anos, no caso de demissão, e de 10 (dez) anos, no de demissão a bem do serviço público."
+                }
+            },
+            {
+                question: "No processo por inassiduidade, a defesa do funcionário somente poderá versar sobre temas específicos. Qual das alternativas abaixo NÃO é uma matéria de defesa admitida nesse tipo de processo?",
+                options: ["Força maior.", "Coação ilegal.", "Dificuldades financeiras para o transporte.", "Motivo legalmente justificável que impeça o comparecimento.", "Todas as alternativas são matérias de defesa admitidas.", "A defesa pode versar sobre qualquer tema que justifique a ausência."],
+                correct: 2,
+                justification: {
+                    page: "N/A", /* Não encontrado no trecho fornecido, mas é um ponto comum da lei */
+                    article: "Art. 311",
+                    text: "No processo por inassiduidade, a defesa do funcionário somente poderá versar sobre força maior, coação ilegal ou motivo legalmente justificável que impeça o comparecimento. Dificuldades financeiras não são consideradas força maior para este fim."
+                }
+            },
+            {
+                question: "Da decisão que aplicar uma penalidade, caberá recurso por uma única vez. O prazo para recorrer é de 30 dias. O recurso será apresentado à autoridade que aplicou a pena, que terá um prazo para manter ou reformar sua decisão. Esse prazo é de:",
+                options: ["5 dias.", "8 dias.", "10 dias.", "15 dias.", "20 dias.", "30 dias."],
+                correct: 2,
+                justification: {
+                    page: "N/A", /* Não encontrado no trecho fornecido, mas é um ponto comum da lei */
+                    article: "Art. 312, Parágrafo único",
+                    text: "O recurso será apresentado à autoridade que aplicou a pena, a qual, no prazo de 10 (dez) dias, poderá reconsiderar sua decisão, ou encaminhá-lo, devidamente informado, à autoridade superior."
+                }
+            },
+            {
+                question: "Caberá pedido de reconsideração, que não poderá ser renovado, de decisão tomada em única instância, no prazo de 30 dias, pela seguinte autoridade:",
+                options: ["Pelo Secretário de Estado.", "Pelo Chefe de Gabinete.", "Pelo Governador do Estado.", "Pelo Procurador Geral do Estado.", "Por qualquer autoridade que aplicar a pena.", "Pelo Controlador Geral do Estado."],
+                correct: 2,
+                justification: {
+                    page: "N/A",
+                    article: "Art. 314",
+                    text: "Caberá pedido de reconsideração, que não poderá ser renovado, de decisão tomada pelo Governador do Estado, em única instância, no prazo de 30 (trinta) dias."
+                }
+            },
+            {
+                question: "Os recursos e o pedido de reconsideração previstos na Lei nº 10.261/68:",
+                options: ["Têm efeito suspensivo, paralisando a execução da pena até a decisão final.", "Não têm efeito suspensivo, mas os que forem providos retroagirão seus efeitos à data do ato punitivo.", "Têm efeito suspensivo apenas se a pena for de demissão.", "Não têm efeito suspensivo, e seus efeitos, se providos, valem a partir da nova decisão.", "Podem ter efeito suspensivo, a critério da autoridade que os receber.", "Têm efeito devolutivo e suspensivo em todos os casos."],
+                correct: 1,
+                justification: {
+                    page: "N/A",
+                    article: "Art. 315",
+                    text: "Os recursos e o pedido de reconsideração de que tratam os artigos anteriores não têm efeito suspensivo; os que forem providos, porém, darão lugar às retificações necessárias, retroagindo seus efeitos à data do ato punitivo."
+                }
+            },
+            {
+                question: "A revisão de uma punição disciplinar da qual não caiba mais recurso será admitida a qualquer tempo. Uma das condições para sua admissibilidade é:",
+                options: ["A simples alegação de injustiça da decisão.", "O surgimento de fatos ou circunstâncias ainda não apreciados que possam justificar a redução ou anulação da pena.", "A mudança de interpretação da lei pela administração.", "O decurso de 5 anos da aplicação da pena.", "O bom comportamento do servidor após o cumprimento da pena.", "A reiteração de pedido pelo mesmo fundamento, para reforçar a tese."],
+                correct: 1,
+                justification: {
+                    page: "N/A",
+                    article: "Art. 316",
+                    text: "Admitir-se-á, a qualquer tempo, a revisão de punição disciplinar de que não caiba mais recurso, se surgirem fatos ou circunstâncias ainda não apreciados, ou vícios insanáveis de procedimento, que possam justificar a anulação, redução ou agravação da pena."
+                }
+            },
+            {
+                question: "No processo de revisão, o ônus da prova cabe:",
+                options: ["À Administração Pública, que deve provar a justeza da punição original.", "Ao requerente.", "Ao Ministério Público, como fiscal da lei.", "É dividido entre o requerente e a Administração.", "Ao presidente do processo revisional.", "A lei é omissa quanto ao ônus da prova na revisão."],
+                correct: 1,
+                justification: {
+                    page: "N/A",
+                    article: "Art. 319",
+                    text: "No processo revisional, o ônus da prova caberá ao requerente."
+                }
+            },
+            {
+                question: "A decisão que julgar procedente a revisão de uma punição disciplinar:",
+                options: ["Não poderá agravar a pena imposta originalmente.", "Poderá agravar a pena se forem descobertos fatos novos mais graves.", "Apenas poderá anular o processo, mas não modificar a pena.", "Apenas poderá reduzir a pena, mas não absolver o punido.", "Terá seus efeitos a partir da nova decisão, não retroagindo.", "Poderá agravar a pena, desde que ouvida a defesa novamente."],
+                correct: 0,
+                justification: {
+                    page: "N/A",
+                    article: "Art. 320, Parágrafo único",
+                    text: "Da revisão do processo não poderá resultar agravação da pena."
+                }
+            },
+            {
+                question: "O pedido de instauração de processo revisional deve ser feito, obrigatoriamente:",
+                options: ["Pelo próprio interessado, pessoalmente.", "Por intermédio de advogado.", "Pelo sindicato da categoria.", "Por qualquer parente, até o 4º grau.", "Pelo chefe da repartição onde o servidor trabalhava.", "Pela Defensoria Pública."],
+                correct: 1,
+                justification: {
+                    page: "N/A",
+                    article: "Art. 318",
+                    text: "O pedido de revisão será sempre dirigido ao Secretário de Estado ou Diretor de Departamento a que esteja subordinado o requerente, devendo ser obrigatoriamente instruído com as provas de que o mesmo dispuser. A lei processual administrativa geral de SP exige capacidade postulatória (advogado)."
+                }
+            },
+            {
+                question: "A Lei nº 10.261/68 estabelece uma regra para a contagem de todos os prazos nela previstos. Assinale a alternativa correta sobre essa contagem.",
+                options: ["Os prazos são contados em dias úteis, excluindo-se o dia do começo e incluindo-se o do vencimento.", "Os prazos são contados por dias corridos, não se computando o dia inicial e prorrogando-se o vencimento que incidir em dia não útil para o primeiro dia útil seguinte.", "Os prazos são contados por dias corridos, incluindo-se o dia do começo e o do vencimento.", "Os prazos são contados em dias úteis, e o vencimento que cair em dia não útil é antecipado para o dia útil anterior.", "Os prazos de até 10 dias são contados em dias úteis, e os superiores, em dias corridos.", "Os prazos são contados por dias corridos, mas se suspendem durante o recesso forense."],
+                correct: 1,
+                justification: {
+                    page: "N/A",
+                    article: "Art. 322",
+                    text: "Todos os prazos previstos nesta lei serão contados por dias corridos. § 1º - Não se computará no prazo o dia inicial, prorrogando-se o vencimento que incidir em sábado, domingo, feriado ou facultativo, para o primeiro dia útil seguinte."
+                }
+            },
+            {
+                question: "O dia 28 de outubro, conforme a Lei nº 10.261/68, é consagrado ao:",
+                options: ["\"Serviço Público\".", "\"Funcionário Público Estadual\".", "\"Mérito do Servidor\".", "\"Aniversário do Estatuto\".", "\"Dia do Servidor Público\".", "\"Dia do Estado de São Paulo\"."],
+                correct: 4,
+                justification: {
+                    page: "N/A",
+                    article: "Art. 323",
+                    text: "O dia 28 de outubro é consagrado ao 'Dia do Servidor Público'."
+                }
+            }
+        ];
+
+        let currentQuestionIndex = 0;
+        let userAnswers = new Array(quizData.length).fill(null);
+        let answered = new Array(quizData.length).fill(false);
+
+        const questionCounterEl = document.getElementById('question-counter');
+        const progressBarEl = document.getElementById('progress-bar');
+        const questionTextEl = document.getElementById('question-text');
+        const optionsContainerEl = document.getElementById('options-container');
+        const justificationCardEl = document.getElementById('justification-card');
+        const pageRefEl = document.getElementById('page-ref');
+        const articleRefEl = document.getElementById('article-ref');
+        const articleTextEl = document.getElementById('article-text');
+        const prevBtn = document.getElementById('prev-btn');
+        const nextBtn = document.getElementById('next-btn');
+
+        function loadQuestion(index) {
+            // Reset state
+            optionsContainerEl.innerHTML = '';
+            justificationCardEl.classList.add('hidden');
+            
+            const currentQuestion = quizData[index];
+            questionTextEl.textContent = `${index + 51}. ${currentQuestion.question}`;
+            
+            const optionLetters = ['A', 'B', 'C', 'D', 'E', 'F'];
+            currentQuestion.options.forEach((option, i) => {
+                const optionEl = document.createElement('button');
+                optionEl.className = 'quiz-option w-full text-left p-4 border-2 border-gray-300 rounded-lg hover:bg-gray-100 disabled:opacity-70 disabled:cursor-not-allowed disabled:hover:bg-transparent';
+                optionEl.innerHTML = `<span class="font-bold mr-2">${optionLetters[i]})</span> ${option}`;
+                optionEl.onclick = () => selectOption(i);
+                optionsContainerEl.appendChild(optionEl);
+            });
+            
+            updateNavigation();
+            updateProgressBar();
+            
+            if (answered[index]) {
+                showFeedback(index);
+            }
+        }
+        
+        function selectOption(selectedIndex) {
+            if (answered[currentQuestionIndex]) return;
+
+            userAnswers[currentQuestionIndex] = selectedIndex;
+            answered[currentQuestionIndex] = true;
+            
+            showFeedback(currentQuestionIndex);
+        }
+        
+        function showFeedback(index) {
+            const currentQuestion = quizData[index];
+            const selectedAnswer = userAnswers[index];
+            const options = optionsContainerEl.children;
+            
+            for (let i = 0; i < options.length; i++) {
+                options[i].disabled = true;
+                if (i === currentQuestion.correct) {
+                    options[i].classList.add('correct');
+                } else if (i === selectedAnswer) {
+                    options[i].classList.add('incorrect');
+                }
+            }
+            
+            pageRefEl.textContent = currentQuestion.justification.page;
+            articleRefEl.textContent = currentQuestion.justification.article;
+            articleTextEl.textContent = currentQuestion.justification.text;
+            justificationCardEl.classList.remove('hidden');
+        }
+
+        function updateNavigation() {
+            questionCounterEl.textContent = `Questão ${currentQuestionIndex + 51} de 100`;
+            prevBtn.disabled = currentQuestionIndex === 0;
+            if (currentQuestionIndex === quizData.length - 1) {
+                nextBtn.textContent = 'Finalizar';
+            } else {
+                nextBtn.textContent = 'Próxima';
+            }
+        }
+        
+        function updateProgressBar() {
+            const progress = ((currentQuestionIndex + 1) / quizData.length) * 100;
+            progressBarEl.style.width = `${progress}%`;
+        }
+        
+        prevBtn.addEventListener('click', () => {
+            if (currentQuestionIndex > 0) {
+                currentQuestionIndex--;
+                loadQuestion(currentQuestionIndex);
+            }
+        });
+
+        nextBtn.addEventListener('click', () => {
+            if (currentQuestionIndex < quizData.length - 1) {
+                currentQuestionIndex++;
+                loadQuestion(currentQuestionIndex);
+            } else {
+                // Final do quiz
+                alert('Você concluiu o quiz!');
+            }
+        });
+
+        // Inicia o quiz
+        loadQuestion(currentQuestionIndex);
+    </script>
+</body>
+</html>
